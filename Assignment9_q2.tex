@@ -1,0 +1,103 @@
+\documentclass[12pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\title{Assignment 9 -- Question 2\\Recoverability}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Recoverable Question 1}
+
+\subsection*{Given schedule}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+T1 & T2 \\
+\midrule
+$READ(A)$ & \\
+$WRITE(A)$ & \\
+ & $READ(A)$ \\
+ & $COMMIT$ \\
+$READ(B)$ & \\
+$WRITE(B)$ & \\
+$ABORT$ & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Answer}
+This schedule is \textbf{not recoverable}.
+\begin{itemize}
+    \item $T_2$ reads $A$ after $T_1$ writes $A$, so $T_2$ depends on an uncommitted value produced by $T_1$.
+    \item $T_2$ commits before $T_1$ finishes.
+    \item Later, $T_1$ aborts. Since $T_2$ already committed using dirty data from $T_1$, the schedule cannot be recovered safely.
+\end{itemize}
+
+\section*{Recoverable Question 2}
+
+\subsection*{Given schedule}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+T1 & T2 & T3 \\
+\midrule
+ & $READ(A)$ & \\
+$READ(A)$ & & \\
+ & & $READ(B)$ \\
+ & & $WRITE(B)$ \\
+$READ(C)$ & & \\
+ & $READ(B)$ & \\
+ & $COMMIT$ & \\
+ & & $READ(C)$ \\
+ & & $COMMIT$ \\
+$ABORT$ & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Answer}
+This schedule is \textbf{not recoverable}.
+\begin{itemize}
+    \item $T_3$ writes $B$, and then $T_2$ reads $B$ before $T_3$ commits.
+    \item A recoverable schedule requires the writer to commit before any transaction that read its value commits.
+    \item Here, $T_2$ commits before $T_3$ commits, so the recoverability rule is violated.
+    \item The fact that $T_1$ later aborts does not change this conclusion because $T_1$ never wrote any value that another transaction read.
+\end{itemize}
+
+\section*{Recoverable Question 3}
+
+\subsection*{Given schedule}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+T1 & T2 & T3 \\
+\midrule
+ & $READ(A)$ & \\
+$READ(A)$ & & \\
+ & & $READ(B)$ \\
+ & & $WRITE(B)$ \\
+$READ(C)$ & & \\
+ & $READ(B)$ & \\
+ & $COMMIT$ & \\
+ & & $READ(C)$ \\
+$COMMIT$ & & \\
+ & & $ABORT$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Answer}
+This schedule is \textbf{not recoverable}.
+\begin{itemize}
+    \item $T_2$ reads $B$ after $T_3$ writes $B$, so $T_2$ depends on $T_3$.
+    \item $T_2$ commits before $T_3$ finishes.
+    \item Then $T_3$ aborts. Because $T_2$ already committed after reading a value written by an aborted transaction, the schedule is unrecoverable.
+    \item $T_1$ committing is irrelevant to the violation because $T_1$ did not create the dirty read.
+\end{itemize}
+
+\end{document}

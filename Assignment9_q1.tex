@@ -1,0 +1,119 @@
+\documentclass[12pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{longtable}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\title{Assignment 9 -- Question 1\\Conflict Serializability}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Schedule 1}
+
+\subsection*{Given schedule}
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+T1 & T2 & T3 & T4 \\
+\midrule
+$R(X)$ &       &       &       \\
+$W(X)$ &       &       &       \\
+       &       &       & $R(X)$ \\
+       &       &       & $R(Y)$ \\
+       &       &       & $W(Y)$ \\
+       & $R(Y)$ &       &       \\
+$R(Z)$ &       &       &       \\
+       &       & $R(Z)$ &       \\
+       &       & $W(Z)$ &       \\
+       & $W(Y)$ &       &       \\
+       & $R(X)$ &       &       \\
+       & $W(X)$ &       &       \\
+       &       & $R(Y)$ &       \\
+       &       & $W(Y)$ &       \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Conflict edges}
+The precedence graph contains the following edges.
+\begin{itemize}
+    \item $T_1 \rightarrow T_4$ because $W_1(X)$ occurs before $R_4(X)$.
+    \item $T_1 \rightarrow T_2$ because $W_1(X)$ occurs before $R_2(X)$ and $W_2(X)$.
+    \item $T_1 \rightarrow T_3$ because $R_1(Z)$ occurs before $W_3(Z)$.
+    \item $T_4 \rightarrow T_2$ because $W_4(Y)$ occurs before $R_2(Y)$ and $W_2(Y)$, and $R_4(X)$ occurs before $W_2(X)$.
+    \item $T_4 \rightarrow T_3$ because $W_4(Y)$ occurs before $R_3(Y)$ and $W_3(Y)$.
+    \item $T_2 \rightarrow T_3$ because $W_2(Y)$ occurs before $R_3(Y)$ and $W_3(Y)$.
+\end{itemize}
+
+A valid topological ordering is
+\[
+T_1 \rightarrow T_4 \rightarrow T_2 \rightarrow T_3.
+\]
+
+\subsection*{Conclusion}
+The graph is acyclic, so \textbf{Schedule 1 is conflict serializable}. One equivalent serial schedule is:
+\[
+\boxed{T_1,\ T_4,\ T_2,\ T_3}
+\]
+
+\newpage
+\section*{Schedule 2}
+
+\subsection*{Given schedule}
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+T1 & T2 & T3 & T4 \\
+\midrule
+$R(X)$ &       &       &       \\
+$W(X)$ &       &       &       \\
+       &       &       & $R(X)$ \\
+       &       &       & $R(Y)$ \\
+       &       &       & $W(Y)$ \\
+       & $R(Y)$ &       &       \\
+$R(Z)$ &       &       &       \\
+       &       & $R(Z)$ &       \\
+       &       & $W(Z)$ &       \\
+       & $W(Y)$ &       &       \\
+       & $R(X)$ &       &       \\
+       & $W(X)$ &       &       \\
+       &       & $R(Y)$ &       \\
+       &       & $W(Y)$ &       \\
+       &       &       & $R(Z)$ \\
+       &       &       & $W(Z)$ \\
+$W(Z)$ &       &       &       \\
+       & $R(Z)$ &       &       \\
+       & $W(Z)$ &       &       \\
+       &       & $R(X)$ &       \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Conflict edges}
+Important edges in the precedence graph include:
+\begin{itemize}
+    \item $T_1 \rightarrow T_4$ from $W_1(X)$ before $R_4(X)$.
+    \item $T_4 \rightarrow T_1$ from $W_4(Z)$ before $W_1(Z)$.
+    \item $T_1 \rightarrow T_3$ from $W_1(X)$ before $R_3(X)$ and from $R_1(Z)$ before $W_3(Z)$.
+    \item $T_3 \rightarrow T_1$ from $W_3(Z)$ before $W_1(Z)$.
+    \item $T_1 \rightarrow T_2$, $T_4 \rightarrow T_2$, and $T_3 \rightarrow T_2$ from conflicts on $X$, $Y$, and $Z$.
+    \item $T_2 \rightarrow T_3$ from $W_2(X)$ before $R_3(X)$ and $W_2(Y)$ before $R_3(Y)$ / $W_3(Y)$.
+\end{itemize}
+
+\subsection*{Conclusion}
+This graph has a cycle. For example,
+\[
+T_1 \rightarrow T_4 \rightarrow T_1
+\]
+and also
+\[
+T_1 \rightarrow T_3 \rightarrow T_1.
+\]
+Because the precedence graph is cyclic, \textbf{Schedule 2 is not conflict serializable}. Therefore, there is \textbf{no equivalent serial schedule}.
+
+\end{document}
